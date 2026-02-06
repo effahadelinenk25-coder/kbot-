@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>K-Bot</title>
+  <style>
+    body { margin:0; font-family:Arial; background:#0B1123; color:#fff; text-align:center; }
+    h1 { font-size:48px; font-weight:bold; color:#29ABE2; text-shadow:0 0 15px #29ABE2; margin-top:20px; }
+
+    #chatbox {
+      width:500px; height:400px; margin:20px auto;
+      border:2px solid #29ABE2; border-radius:12px;
+      background:url("kbot.png") no-repeat center center; background-size:cover;
+      position:relative; overflow:hidden;
+    }
+    .bot-bubble {
+      position:absolute; bottom:100px; left:50%; transform:translateX(-50%);
+      background:#29ABE2; color:#fff; padding:12px 18px; border-radius:12px;
+      max-width:350px; font-size:16px; box-shadow:0 0 10px #29ABE2;
+      display:none; animation:fadeIn 0.5s ease;
+    }
+    #userInput {
+      position:absolute; bottom:20px; left:50%; transform:translateX(-50%);
+      width:70%; padding:8px; border-radius:8px; border:1px solid #ccc;
+    }
+    #gameButton {
+      margin-top:10px; padding:10px 20px; font-size:18px;
+      background:#29ABE2; color:#fff; border:none; border-radius:8px;
+      cursor:pointer; box-shadow:0 0 10px #29ABE2;
+    }
+    #studio { display:none; width:90%; height:80vh; margin:20px auto;
+      border:2px solid #29ABE2; border-radius:12px; background:#141a2e; padding:20px; text-align:left; }
+    #studioLog { height:70%; overflow-y:auto; background:#0B1123; border-radius:8px; padding:10px; margin-bottom:10px; }
+    #studioInput { width:70%; padding:8px; border-radius:8px; border:1px solid #ccc; }
+    #backButton { margin-top:10px; padding:10px 20px; font-size:16px; background:#e74c3c; color:#fff;
+      border:none; border-radius:8px; cursor:pointer; box-shadow:0 0 10px #e74c3c; }
+  </style>
+</head>
+<body>
+  <h1>K-Bot</h1>
+
+  <!-- Normal Chat -->
+  <div id="chatbox">
+    <div id="botReply" class="bot-bubble"></div>
+    <input type="text" id="userInput" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter') sendMessage()">
+  </div>
+  <button id="gameButton" onclick="openStudio()">🎮 Game Creator</button>
+
+  <!-- Studio Mode -->
+  <div id="studio">
+    <h2>🎮 K-Bot Studio</h2>
+    <div id="studioLog"></div>
+    <input type="text" id="studioInput" placeholder="Type a command..." onkeydown="if(event.key==='Enter') runStudioCommand()">
+    <br>
+    <button id="backButton" onclick="closeStudio()">⬅ Back to Chat</button>
+  </div>
+
+  <script>
+    // Local smart brain
+    function getKojoAnswer(message) {
+      let response;
+
+      // Percentages
+      if (message.match(/([\d.]+)%\s+of\s+([\d.]+)/i)) {
+        const parts = message.match(/([\d.]+)%\s+of\s+([\d.]+)/i);
+        const percent = parseFloat(parts[1]);
+        const number = parseFloat(parts[2]);
+        response = `${percent}% of ${number} = ${(percent/100)*number}`;
+      }
+      // Math expressions
+      else if (/^[0-9+\-*/().\s]+$/.test(message)) {
+        try {
+          response = "Answer: " + eval(message);
+        } catch {
+          response = "I asked Copilot for help: That math looks tricky!";
+        }
+      }
+      // Facts
+      else {
+        const facts = {
+          "capital of ghana": "Accra",
+          "president of ghana": "Nana Akufo-Addo",
+          "speed of light": "299,792 km/s",
+          "largest planet": "Jupiter",
+          "capital of usa": "Washington, D.C.",
+          "capital of uk": "London",
+          "capital of france": "Paris",
+          "capital of nigeria": "Abuja",
+          "capital of kenya": "Nairobi",
+          "who invented light bulb": "Thomas Edison is credited with inventing the practical light bulb."
+        };
+        const lower = message.toLowerCase();
+        response = Object.entries(facts).find(([q]) => lower.includes(q))?.[1];
+        if (!response) response = "I asked Copilot for help: I'm still learning!";
+      }
+
+      return response;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("userInput");
+      const message = input.value.trim();
+      const bubble = document.getElementById("botReply");
+
+      if (message) {
+        bubble.innerText = "Thinking...";
+        bubble.style.display = "block";
+
+        const response = getKojoAnswer(message);
+        bubble.innerText = response;
+
+        input.value = "";
+      }
+    }
+
+    function openStudio() {
+      document.getElementById("chatbox").style.display = "none";
+      document.getElementById("gameButton").style.display = "none";
+      document.getElementById("studio").style.display = "block";
+      document.getElementById("studioLog").innerHTML = "<p>Studio mode activated! Type commands to build your game.</p>";
+    }
+
+    function closeStudio() {
+      document.getElementById("chatbox").style.display = "block";
+      document.getElementById("gameButton").style.display = "inline-block";
+      document.getElementById("studio").style.display = "none";
+    }
+
+    async function runStudioCommand() {
+      const input = document.getElementById("studioInput");
+      const command = input.value.trim();
+      const log = document.getElementById("studioLog");
+
+      if (command) {
+        const entry = document.createElement("p");
+        entry.textContent = "Thinking...";
+        log.appendChild(entry);
+
+        let response;
+        if (command.toLowerCase().includes("add character")) response = "Character added to your game!";
+        else if (command.toLowerCase().includes("make platform")) response = "Platform created!";
+        else if (command.toLowerCase().includes("add enemy")) response = "Enemy added!";
+        else response = "I asked Copilot for help: Studio command noted.";
+
+        entry.textContent = response;
+        input.value = "";
+      }
+    }
+  </script>
+</body>
+</html>
